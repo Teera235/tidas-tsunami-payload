@@ -1,6 +1,7 @@
 <p align="center">
-  <img src="docs/images/hero.png" alt="TIDAS: tsunami signals in the ionosphere, a detector built for a CubeSat payload" width="100%">
+  <img src="docs/images/final_round.jpg" alt="Team TIDAS presenting the tsunami payload on stage at the final round of the GISTDA School Satellite Competition" width="100%">
 </p>
+<p align="center"><sub>Presenting TIDAS to the judges in the final round of the 3rd GISTDA School Satellite Competition, where it took first place.</sub></p>
 
 <p align="center">
   <img alt="GISTDA SchoolSat 3" src="https://img.shields.io/badge/GISTDA%20SchoolSat%203-winner-222222?style=flat-square">
@@ -27,6 +28,8 @@ Research tools for this already exist. The TIDD toolkit from NASA JPL, Sapienza 
 TIDAS redesigns the detector to fit that budget, and is honest about what it costs in accuracy.
 
 ## How it works
+
+<img src="docs/images/hero.png" alt="TIDAS: tsunami signals in the ionosphere, a detector built for a CubeSat payload" width="100%">
 
 ![From dual frequency GNSS phase to dsTEC/dt, a CNN1D + LSTM, a probability and a thresholded alarm. Diagram by the author.](docs/images/pipeline.png)
 
