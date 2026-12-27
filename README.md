@@ -27,6 +27,18 @@ Research tools for this already exist. The TIDD toolkit from NASA JPL, Sapienza 
 
 TIDAS redesigns the detector to fit that budget, and is honest about what it costs in accuracy.
 
+## The signal
+
+GNSS satellites transmit on two frequencies. The ionosphere delays the lower one more, by an amount that depends on how many free electrons the signal crossed. For a carrier at frequency *f*, the delay in metres is
+
+```
+delay = 40.3 x STEC / f²
+```
+
+where STEC is the slant total electron content. Subtracting the two carrier phases cancels the geometry, the clocks and the troposphere, and leaves the electrons. On GPS L1 and L2, one TEC unit changes that difference by about 10.5 cm, which is large next to the millimetre noise of carrier phase.
+
+Carrier phase has an unknown constant offset, so the absolute electron content is hard to get. The **rate of change**, dsTEC/dt, does not need it. That is why the detector works on the derivative: the constant disappears and a passing ripple stays.
+
 ## How it works
 
 <img src="docs/images/hero.png" alt="TIDAS: tsunami signals in the ionosphere, a detector built for a CubeSat payload" width="100%">
@@ -38,6 +50,20 @@ TIDAS redesigns the detector to fit that budget, and is honest about what it cos
 3. **Score.** The model outputs a probability per window, not a hard label.
 4. **Decide.** A pass is flagged only if the probability stays above a threshold for a run of consecutive windows. Both numbers can be changed in orbit by telecommand, without reflashing the model.
 5. **Run on the payload.** The forward pass is reimplemented in dependency free ANSI C99 for an STM32H753 (Cortex-M7), with FreeRTOS handling GNSS acquisition, TEC computation and inference.
+
+## Payload budget
+
+| Item | Value |
+|---|---|
+| Format | 0.5U experiment on a 6U CubeSat |
+| Processor | STM32H753, Cortex-M7 |
+| Flash available | 2 MB |
+| RAM available | 1 MB |
+| Weights, float32 | about 46 KB, 2.2% of flash |
+| Weights, int8 | about 27 KB, 1.3% of flash |
+| Software | ANSI C99 inference, FreeRTOS tasks for GNSS, TEC and detection |
+
+The weights take up very little of the memory. The rest is there for the GNSS buffers, the TEC computation and the operating system.
 
 ## Features
 
@@ -69,6 +95,10 @@ Scored per satellite pass over all 5,329 held out passes (100 with a TID, 5,229 
 | False alarms | 9 of 5,229 quiet passes (0.17%) |
 | Upstream ResNet34, for reference | F1 91.7% under a narrower protocol, does not fit the MCU |
 
+![Confusion matrix over 5,329 passes: 35 detected, 65 missed, 9 false alarms, 5,220 quiet. Diagram by the author.](docs/images/confusion.png)
+
+Read as counts, the detector raised 44 alarms and 35 were real. Accuracy would be 98.6%, which sounds excellent and means very little: a detector that never raises an alarm would score 98.1%. Quiet passes outnumber events by 52 to 1, so precision, recall and F1 are the numbers to look at.
+
 **Numbers we corrected.** Two earlier figures were too optimistic and should not be quoted:
 
 | Earlier figure | What was wrong | Honest value |
@@ -78,7 +108,7 @@ Scored per satellite pass over all 5,329 held out passes (100 with a TID, 5,229 
 
 A third problem, a split that leaked 80.3% of test passes from training, was caught before it reached the report and that run was discarded.
 
-In the competition, the payload went through thermal testing at GISTDA Sriracha and recorded 55.78 hours of observations.
+In the competition, the payload went through thermal testing at GISTDA Sriracha and recorded 55.78 hours of observations. Those hours were compared with four USGS earthquakes of magnitude 4.4 to 4.9, far below the size that causes a tsunami, so they exercise the measuring chain and say nothing about detecting one.
 
 ## Limitations and next steps
 
